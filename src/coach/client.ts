@@ -1,3 +1,4 @@
+import { lessonCard, lessonFallback, supportedHint } from '../coachLessons';
 import { intents, modules, type CoachRequest, type CoachResponse, type ModuleId } from '../contracts';
 import { articles, reviewedLibrary, type Article } from '../knowledge/library';
 import { builtInTip, noGuidance, type Intent } from './tips';
@@ -36,17 +37,8 @@ function retrieve(library: readonly Article[], moduleId: ModuleId, intent: Inten
     .slice(0, 3);
 }
 
-/**
- * Accepts a reply only if every sentence in it can be traced to a document the
- * local approved library already holds.
- *
- * This is the anti-fabrication boundary. The model never supplies prose that
- * reaches a learner: `answer` has to equal a whole summary, consequence or
- * lesson verbatim, and every keyLesson has to equal a cited document's lesson.
- * A citation outside the three retrieved documents is rejected even if the ID
- * exists, so the model cannot reach past the question's scope. Returning null
- * sends the caller to the built-in tip.
- */
+// Generated explanations come from the configured Worker. Verify their citation
+// and key lesson against the local library before rendering them as plain text.
 function validate(value: unknown, library: readonly Article[], moduleId: ModuleId, intent: Intent): CoachResponse | null {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 4) return null;
   const { answer, mode, sourceIds, keyLessons } = value as Record<string, unknown>;
@@ -61,7 +53,12 @@ function validate(value: unknown, library: readonly Article[], moduleId: ModuleI
   const cited = docs.filter(doc => sourceIds.includes(doc.id));
   if (cited.length !== sourceIds.length) return null;
 
+  const card = lessonCard(moduleId, intent, docs);
   if (mode === 'offline') {
+    if (card && cited.length === 1 && cited[0].id === card.id) {
+      const expected = lessonFallback(card, intent, cited[0].type);
+      if (answer === expected.answer && keyLessons.length === 1 && keyLessons[0] === expected.keyLessons[0]) return expected;
+    }
     // An offline envelope must be the exact template, or it is not offline.
     const [doc] = docs;
     const expected = doc
@@ -72,16 +69,24 @@ function validate(value: unknown, library: readonly Article[], moduleId: ModuleI
   } else {
     const example = intent === 'real_world_example';
     const supports = (doc: Article) => example
-      ? answer === `Documented incident: ${doc.summary}`
+      ? doc.type === 'incident' && answer === `Documented incident: ${doc.summary}`
       : [doc.summary, doc.lesson, ...doc.consequences].includes(answer);
+    const [source] = cited;
+    const prefix = !example ? '' : source?.type === 'incident' ? 'Documented incident: ' : 'Fictional practice: ';
+    const focused = card && source?.id === card.id && keyLessons.length === 0 &&
+      supportedHint(answer.slice(prefix.length), card.evidence);
+    const generated = cited.length === 1 && (focused || (keyLessons.length === 1 && keyLessons[0] === source.lesson)) &&
+      answer.startsWith(prefix) && answer.slice(prefix.length).trim().length > 0 &&
+      answer.length <= 600 + prefix.length &&
+      !/[<>@/]|\b\w+\.\w+\b/u.test(answer);
     if (!cited.length ||
         // Fictional scenarios may never be presented as real-world evidence.
-        cited.some(doc => doc.type === 'scenario' || (example && doc.type !== 'incident') ||
+        cited.some(doc => doc.type === 'scenario' || (example && doc.type !== 'incident' && !generated) ||
           doc.consequences.length > 3 || doc.consequences.some(text => text.length > 1200)) ||
-        !cited.some(supports) ||
+        (!generated && !cited.some(supports)) ||
         !keyLessons.every(item => cited.some(doc => doc.lesson === item)) ||
         // Every citation has to carry its weight, so none can be padding.
-        !cited.every(doc => supports(doc) || keyLessons.includes(doc.lesson))) return null;
+        (!generated && !cited.every(doc => supports(doc) || keyLessons.includes(doc.lesson)))) return null;
   }
   return { answer, mode, sourceIds, keyLessons };
 }

@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { modules, intents, type CoachResponse } from '../src/contracts.ts';
 import { askCoach, builtInTip } from '../src/Coach.tsx';
 
+import { articles } from '../src/knowledge/library.ts';
+import { lessonCard, lessonFallback } from '../src/coachLessons.ts';
 import { reviewedLibrary, type Article } from '../src/Knowledge.tsx';
 
 const endpoint = 'https://coach.example.invalid/api/coach';
@@ -49,6 +51,11 @@ test('public wire request contains only enums, no credentials or referrer', asyn
   assert.equal(request.referrerPolicy, 'no-referrer'); assert.equal(request.cache, 'no-store');
   assert.deepEqual(result, ai);
 });
+test('display a generated explanation with its reviewed lesson and citation', async () => {
+  const generated = {...ai, answer:'A second check helps protect a practice account.', keyLessons:[article.lesson]};
+  assert.deepEqual(await reply(generated), generated);
+});
+
 test('reject invented, uncited, unrelated or extra content in either mode', async () => {
   for (const value of [null, {...ai,extra:1}, {...ai,answer:'Send me your details'}, {...ai,mode:'offline',answer:'Send me your details'}, {...ai,keyLessons:['An invented lesson']}, {...ai,sourceIds:['KB-999']}, {...ai,sourceIds:[article.id,article.id]}, {...ai,sourceIds:[]}, {...ai,mode:'online'}]) {
     assert.deepEqual(await reply(value), builtInTip('mfa','explain'));
@@ -74,6 +81,15 @@ test('deadline aborts a stalled transport and returns a tip', async () => {
   let signal: AbortSignal | null | undefined;
   const tip = await askCoach('mfa','next_step',{endpoint,timeoutMs:15,fetcher:(_url,init)=>{signal=init?.signal;return new Promise(()=>{});}});
   assert.equal(signal?.aborted,true); assert.deepEqual(tip,builtInTip('mfa','next_step'));
+});
+
+test('guidance can ground a fictional practice example only with the fictional label', async () => {
+  const text = 'A learner pauses to check an unexpected sign-in request.';
+  const value = { ...ai, keyLessons: [article.lesson], answer: `Fictional practice: ${text}` };
+  assert.deepEqual(await reply(value, 'real_world_example'), value);
+  for (const answer of [text, `Documented incident: ${article.summary}`, 'Fictional practice: ']) {
+    assert.deepEqual(await reply({ ...value, answer }, 'real_world_example'), builtInTip('mfa','real_world_example'));
+  }
 });
 
 test('accept the framed incident summary and lesson from a second cited incident', async () => {
@@ -129,16 +145,43 @@ test('actual Worker round trips: empty, guidance, incident, scenario and AI outp
           request.headers.set('Origin',origin); // set automatically by browsers
           const res: Response = await handle(request, {...env,ENABLE_AI:String(enableAI)}, async () => {
             calls++;
-            return Response.json({choices:[{finish_reason:'stop',message:{role:'assistant',content:JSON.stringify({answer:article.summary,keyLessons:[article.lesson],sourceIds:[article.id]})}}]});
+            return Response.json({choices:[{finish_reason:'stop',message:{role:'assistant',content:JSON.stringify({answer:article.summary,evidence:article.summary,sourceId:article.id})}}]});
           });
           output = await res.clone().json(); return res;
         }});
         const label = `${moduleId}/${intent}/${kind}/${enableAI}`;
-        const usesAI = enableAI && (kind === 'incident' || (kind === 'guidance' && intent !== 'real_world_example'));
+        const usesAI = enableAI && (kind === 'incident' || kind === 'guidance');
         assert.equal(calls, Number(usesAI), label);
         assert.equal(output?.mode, usesAI ? 'ai' : 'offline', label);
         assert.deepEqual(reply, output, label);
       }
     }
+  }
+});
+
+test('all twenty lesson fallbacks display with their specific passage and practice note', async () => {
+  for (const moduleId of modules) for (const intent of intents) {
+    const docs = articles.filter(doc => doc.modules.includes(moduleId));
+    const card = lessonCard(moduleId, intent, docs)!;
+    const source = docs.find(doc => doc.id === card.id)!;
+    const offline = lessonFallback(card, intent, source.type);
+    const render = (payload: CoachResponse) => askCoach(moduleId, intent, {
+      endpoint, fetcher: async () => Response.json(payload),
+    });
+    assert.deepEqual(await render(offline), offline);
+  }
+});
+
+test('a generated practice hint needs support from the cited question passage', async () => {
+  const hint = {
+    mode: 'ai' as const, answer: 'The current code in the practice inbox is for your sign-in.',
+    keyLessons: [], sourceIds: ['KB-004'],
+  };
+  const render = (answer: string) => askCoach('mfa', 'next_step', {
+    endpoint, fetcher: async () => Response.json({ ...hint, answer }),
+  });
+  assert.deepEqual(await render(hint.answer), hint);
+  for (const text of ['Look at the bookshelf.', 'Send me your sign-in code.']) {
+    assert.deepEqual(await render(text), builtInTip('mfa', 'next_step'));
   }
 });

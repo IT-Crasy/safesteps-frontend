@@ -22,16 +22,16 @@ export const questions: Record<Intent, string> = {
  */
 const tips: Record<ModuleId, Record<Intent, string>> = {
   register: {
-    explain: 'Signing up creates an account. Use only the made-up details supplied in this activity.',
+    explain: 'Signing up creates an account. Invent a nickname, username and email address for your library membership.',
     why_important: 'Checking which details a form really needs helps you protect your privacy.',
     real_world_example: 'Fictional example: Alex pauses at a sign-up form to check which boxes are required.',
-    next_step: 'Look for the required fields and compare them with the fictional profile.',
+    next_step: 'Read the hint under Practice email and check the format of your made-up address.',
   },
   password: {
     explain: 'A password helps keep other people out of an account. Never enter a real one here.',
     why_important: 'If you reuse a password, losing it can put more than one account at risk.',
     real_world_example: 'Fictional example: Alex wants a new account to have a different password from every other account.',
-    next_step: 'Compare the length and uniqueness of the practice choices. Do not reuse an example.',
+    next_step: 'Look at the practice word list and build a fresh combination for the library account.',
   },
   mfa: {
     explain: 'An extra sign-in check asks for another way to show it is you, beyond a password.',
@@ -43,7 +43,7 @@ const tips: Record<ModuleId, Record<Intent, string>> = {
     explain: 'Account recovery is the process of getting back into your own account when you cannot sign in.',
     why_important: 'Starting from the official app or website helps you avoid fake recovery messages.',
     real_world_example: 'Fictional example: Alex forgets a password and looks for account help in the official app.',
-    next_step: 'Read the current recovery instruction. Keep all details inside the practice activity.',
+    next_step: 'When the practice inbox opens, compare the time of each message with the reset you requested.',
   },
   scams: {
     explain: 'A scam is an attempt to trick someone into giving away money, access or information.',

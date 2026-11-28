@@ -50,7 +50,7 @@ function LessonCoach({ moduleId }: { moduleId: ModuleId }) {
           <div className="coach-answer">
             <h3>{questions[view.intent]}</h3>
             <p className="coach-mode">
-              {view.reply.mode === 'ai' ? 'AI-selected guidance' : 'Offline guidance'}
+              {view.reply.mode === 'ai' ? 'AI-generated guidance' : 'Offline guidance'}
             </p>
             <p>{view.reply.answer}</p>
             {/* The library had nothing for this lesson, so add the local hint
