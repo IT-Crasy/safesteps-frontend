@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Done, Intro, Step, progressFor, type Finish } from './primitives';
 import { books, sampleMember, type Member } from './member';
+import { isPracticeEmailAddress } from './registrationValidation';
 
 /** Named steps, so an impossible transition is a type error rather than a typo. */
 type RegistrationStep = 'intro' | 'form' | 'result' | 'reserved';
@@ -21,7 +22,7 @@ function review([display, username, email]: string[]): string[] {
     display.length >= 2 ? '' : 'Invent a nickname with at least two characters.',
     reserved.includes(username.toLowerCase()) ? 'That username is taken. Try a different one.'
       : /^[a-z][a-z0-9-]{2,19}$/i.test(username) ? '' : 'Use 3–20 letters, digits or hyphens, starting with a letter.',
-    /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email) ? '' : 'Include a name, an @ sign and a domain, like moonfox@example.com.',
+    isPracticeEmailAddress(email) ? '' : 'Use a practice email ending in @example.com, like moonfox@example.com.',
   ];
 }
 
