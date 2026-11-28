@@ -1,0 +1,8 @@
+Well done!
+You successfully completed the simulated security check.
+
+Why it matters
+An additional authentication factor makes it harder for someone to access your account with just your password.
+
+Keep practising
+Use unique passwords and enable additional authentication where possible. Keep real security codes private.

@@ -1,0 +1,35 @@
+name: Frontend checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Read authoritative backend export
+        uses: actions/checkout@v5
+        with:
+          repository: IT-Crasy/safesteps-backend
+          ref: 08a6e859a82dbb2d97e5036222ca6141f05a13be
+          path: .backend-export
+          sparse-checkout: |
+            shared
+            src
+          persist-credentials: false
+      - name: Verify exact shared files
+        run: |
+          cmp .backend-export/shared/articles.json src/articles.json
+          cmp .backend-export/shared/contracts.ts src/contracts.ts
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx --no-install playwright install --with-deps chromium --only-shell
+      - run: npm run test:e2e

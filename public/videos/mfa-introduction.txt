@@ -1,0 +1,8 @@
+Two checks, not just one
+A password is one way to protect an account. Multi-factor authentication adds another kind of security check.
+
+Your practice inbox
+You may be asked to use an authentication app or enter a verification code. In this exercise, use the fictional code in your practice inbox.
+
+Keep codes private
+Never share real security codes with someone who contacts you unexpectedly. Take your time and practise safely.
