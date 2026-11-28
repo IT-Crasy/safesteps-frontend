@@ -4,6 +4,8 @@ A browser-based digital safety workbook for beginners. Practise registration, pa
 
 ## Run locally
 
+For Windows setup and instructions for adding SafeSteps to the Start menu, see the [installation guide](installation.md).
+
 Use Node 22.13+ and npm. No credentials or API keys are required.
 
 ```sh
