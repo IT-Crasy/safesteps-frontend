@@ -91,9 +91,6 @@ export function HomePage({ title, before, rate }: {
         <span className="eyebrow">Before you begin</span>
         <Confidence when="before" value={before} choose={rate} />
       </section>
-
-      <p>No real sign-up. No email or text messages. Progress lasts only until you reset or
-        refresh this page.</p>
     </>
   );
 }
