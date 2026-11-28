@@ -61,7 +61,8 @@ export function App() {
 
   return (
     <>
-      <Masthead route={route} focusMain={focusMain} />
+      <Masthead route={route} focusMain={focusMain} large={session.large}
+        toggleText={() => dispatch({ type: 'text', value: !session.large })} />
 
       <main id="main" className="wrap" tabIndex={-1} ref={main} key={`${route}-${epoch}`}>
         {route === 'home' ? (
@@ -87,8 +88,7 @@ export function App() {
         )}
       </main>
 
-      <SiteFooter key={epoch} large={session.large}
-        toggleText={() => dispatch({ type: 'text', value: !session.large })} onReset={reset} />
+      <SiteFooter key={epoch} onReset={reset} />
     </>
   );
 }

@@ -57,13 +57,27 @@ header {
 }
 .brand:hover { text-decoration: underline; }
 .brand-icon { display: grid; place-items: center; flex: none; }
-.mast-note {
-  font-size: var(--text-xs);
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--brand-tint-strong);
+/* Text size and the tutor link sit opposite the brand. A learner who needs
+   larger text needs it before reading, not after scrolling to the footer.
+   The default link colour is the brand teal, which would be invisible on the
+   teal masthead, so links here are inverted. */
+.mast-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
 }
+.mast-tools a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--ink-inverse);          /* 7.58:1 on the masthead */
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.mast-tools a:hover { text-decoration-thickness: 2px; }
+.text-size b { font-weight: 800; }
 
 nav { background: var(--brand-strong); }
 .nav-links {
@@ -121,16 +135,8 @@ footer {
   color: var(--ink);
 }
 footer h2 { font-size: var(--text-lg); }
-.footer-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s3);
-  margin-bottom: var(--s4);
-  padding-bottom: var(--s4);
-  border-bottom: 1px solid var(--line);
-}
 .footer-privacy p { font-size: var(--text-sm); color: var(--ink-muted); }
+footer > .wrap > button { margin-top: var(--s2); }
 .reset-confirm {
   margin-top: var(--s4);
   padding: var(--s4);
@@ -143,7 +149,9 @@ footer h2 { font-size: var(--text-lg); }
 
 @media (max-width: 30rem) {
   .nav-links { gap: 0 var(--s3); }
-  .mast-note { display: none; }
+  /* Brand on one line, controls on the next, rather than a cramped single row. */
+  .mast { gap: var(--s2); }
+  .mast-tools { width: 100%; }
 }
 
 /* On a short viewport — a small phone in landscape, or any screen at 200% zoom
