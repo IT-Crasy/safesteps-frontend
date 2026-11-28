@@ -11,6 +11,7 @@ test('opening learning material preserves the session; scam choices have full-si
   await page.getByRole('navigation').getByRole('link',{name:'Progress'}).click();
   await expect(page.getByText('Before practice: 3 out of 5.')).toBeVisible();
   await page.goto('./#scams');await page.getByRole('button',{name:'Start practice'}).click();
+  await page.getByRole('button',{name:'Read membership message'}).click();
   for(const option of await page.getByRole('radio').all()){
     expect(await option.evaluate(el=>el.closest('label')!.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
   }

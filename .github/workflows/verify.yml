@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: IT-Crasy/safesteps-backend
-          ref: 08a6e859a82dbb2d97e5036222ca6141f05a13be
+          ref: 3563aa5348fa441f005fc96134b1aeaa48a5252e
           path: .backend-export
           sparse-checkout: |
             shared

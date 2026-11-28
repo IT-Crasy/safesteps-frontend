@@ -1,5 +1,8 @@
 const paths: Record<string,string> = {
-  profile:'M4 5h16v14H4z M8 15c.6-3 5.4-3 6 0 M13 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M16 9h1 M16 12h1',
+  profile:'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21c0-4 3-7 8-7 M18 14v7 M14.5 17.5h7',
+  lock:'M6 10V8a6 6 0 1 1 12 0v2 M4 10h16v12H4z M12 15v3',
+  alert:'M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M12 8v5 M12 16v.2',
+  book:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
   key:'M14 12a5 5 0 1 0-3 3L6 20H3v-3l6-6 M16 7h.01',
   shield:'M12 3l8 3v5c0 5-5 8-8 10-3-2-8-5-8-10V6z M8.5 12l2.2 2.3 4.8-5',
   loop:'M4 11a8 8 0 1 1 2 7 M4 5v6h6', chat:'M3 4h18v13H9l-5 4v-4H3z M7 9h10 M7 12h6',

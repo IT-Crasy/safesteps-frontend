@@ -112,7 +112,8 @@ export async function askCoach(moduleId: ModuleId, intent: Intent, options: Opti
   if (!options.endpoint || options.signal?.aborted) return fallback;
   let url: URL;
   try { url = new URL(options.endpoint); } catch { return fallback; }
-  if (url.protocol !== 'https:' || options.endpoint !== `${url.origin}/api/coach`) return fallback;
+  const localDev = import.meta.env?.DEV && typeof window !== 'undefined' && window.location.origin === 'http://localhost:5173' && options.endpoint === 'http://127.0.0.1:8787/api/coach';
+  if ((!localDev && url.protocol !== 'https:') || options.endpoint !== `${url.origin}/api/coach`) return fallback;
   const controller = new AbortController();
   const stop = () => controller.abort();
   const cancelled = new Promise<CoachResponse>(resolve => controller.signal.addEventListener('abort', () => resolve(fallback), {once:true}));

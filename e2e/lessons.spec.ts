@@ -5,22 +5,24 @@ async function start(page: Page) { await button(page, 'Start practice').click();
 
 async function register(page: Page) {
   await start(page);
-  await button(page, 'Create practice account').click();
-  await expect(page.getByRole('alert')).toContainText('Choose a name and an email');
-  await page.getByLabel('Practice name').selectOption('Robin Example');
-  await page.getByLabel('Practice email').selectOption('alex@example.com');
-  await button(page, 'Create practice account').click();
-  await expect(page.getByRole('alert')).toContainText('Check the name');
-  await page.getByLabel('Practice name').selectOption('Alex Example');
-  await page.getByLabel('Practice email').selectOption('robin@example.com');
-  await button(page, 'Create practice account').click();
-  await expect(page.getByRole('alert')).toContainText('Check the email');
-  await page.getByLabel('Practice email').selectOption('alex@example.com');
-  await button(page, 'Create practice account').click();
-  await expect(page.getByRole('heading', {name:'Practice account created'})).toBeFocused();
+  await page.getByLabel('Display name',{exact:true}).fill('River Fox');
+  await page.getByLabel('Member username',{exact:true}).fill('librarian');
+  await expect(page.getByText(/That username is taken/)).toBeVisible();
+  await page.getByLabel('Practice email',{exact:true}).fill('river-at-library');
+  await button(page,'Submit practice application').click();
+  await expect(page.getByText('Attempt 1 · 33 / 100 points')).toBeVisible();
+  await button(page,'Edit and try again').click();
+  await expect(page.getByLabel('Display name')).toHaveValue('River Fox');
+  await page.getByLabel('Member username').fill('river-fox');
+  await page.getByLabel('Practice email').fill('river@willow.test');
+  await button(page,'Submit practice application').click();
+  await expect(page.getByText('Attempt 2 · 100 / 100 points')).toBeVisible();
+  await page.getByLabel('Available for pickup').selectOption('The Clockwork Lighthouse');
+  await button(page,'Reserve book').click();
+  await expect(page.getByText(/The Clockwork Lighthouse is on hold for River Fox/)).toBeVisible();
 }
 
-test('fictional registration requires both matching fields and allows corrections', async ({page}) => {
+test('fictional registration validates invented details and allows corrections', async ({page}) => {
   await page.goto('./#register');
   await register(page);
   await expect(page.getByRole('link', {name:'Next: Passwords'})).toHaveAttribute('href','#password');
@@ -28,23 +30,30 @@ test('fictional registration requires both matching fields and allows correction
 
 async function password(page:Page) {
   await start(page);
-  await page.getByLabel('Password example').selectOption('A short number');
-  await button(page,'Show example').click();
-  await expect(page.getByText('123456',{exact:true})).toBeVisible();
-  await button(page,'Hide example').click();
-  await expect(page.getByText('123456',{exact:true})).toHaveCount(0);
-  await button(page,'Check password choice').click();
-  await expect(page.getByRole('alert')).toContainText('easy to guess');
-  await page.getByLabel('Password example').selectOption('A password already used elsewhere');
-  await button(page,'Check password choice').click();
-  await expect(page.getByRole('alert')).toContainText('unsafe if reused');
-  await page.getByLabel('Password example').selectOption('New, unrelated words');
-  await button(page,'Check password choice').click();
+  await button(page,'Change password').click();
+  await page.getByText('Look up the saved library password').click();
+  await expect(page.getByText('Book-Club-12',{exact:true})).toBeVisible();
+  await page.getByLabel('Current practice password').fill('Book-Club-12');
+  await page.getByLabel('New practice passphrase').fill('Book-Club-12');
+  await button(page,'Show practice passwords').click();
+  await expect(page.getByLabel('New practice passphrase')).toHaveAttribute('type','text');
+  await button(page,'Update password').click();
+  await expect(page.getByRole('status').filter({hasText:'Checks met'})).toContainText('1 / 3');
+  await page.getByLabel('New practice passphrase').fill('Cedar-Orbit-Kettle');
+  await page.getByLabel('Confirm new passphrase').fill('Cedar-Orbit-Kettle');
+  await button(page,'Update password').click();
   await expect(page.getByRole('heading',{name:'Password practice complete'})).toBeFocused();
 }
 async function mfa(page:Page) {
   await expect(page.getByRole('heading',{name:'Before the security check'})).toBeVisible();
   await button(page,'Skip explanation').click();
+  await page.getByLabel('Member username').fill('river-fox');
+  await page.getByLabel('Library practice password').fill('Book-Club-12');
+  await button(page,'Sign in').click();
+  await expect(page.getByText('Check your username and practice password, then try again.')).toBeVisible();
+  await button(page,'Fill saved password').click();
+  await expect(page.getByLabel('Library practice password')).toHaveValue('Cedar-Orbit-Kettle');
+  await button(page,'Sign in').click();
   await button(page,'Check code').click();
   await expect(page.getByText('Enter all six digits, then check your code.')).toBeVisible();
   await button(page,'Open practice inbox').click();
@@ -65,29 +74,37 @@ async function mfa(page:Page) {
   await expect(page.getByText('Digits entered: None')).toBeVisible();
   await digit('0').click();
   await button(page,'Delete last digit').click();
-  for(const d of current) await digit(d).click();
+  await page.getByLabel('Verification code',{exact:true}).fill(current);
   await button(page,'Check code').click();
   await expect(page.getByRole('heading',{name:'Security check complete'})).toBeVisible();
   await button(page,'Continue').click();
   await expect(page.getByRole('heading',{name:'Two-step verification complete'})).toBeFocused();
 }
-async function openRecoveryMessage(page:Page) {
+async function openRecoveryMessage(page:Page,email='owl@example.com') {
   await start(page);
   await button(page,'Forgot password').click();
+  await page.getByLabel('Account email').fill('robin@example.com');
+  await button(page,'Send practice reset message').click();
+  await expect(page.getByRole('alert')).toContainText('Check the address');
+  await page.getByLabel('Account email').fill(email);
+  await button(page,'Send practice reset message').click();
   await expect(page.getByText(/No real email was sent/)).toBeVisible();
-  await button(page,'Open reset message').click();
+  await button(page,'Yesterday · Urgent account reset').click();
+  await expect(page.getByRole('alert')).toContainText('before your request');
+  await button(page,'Just now · Your requested library reset').click();
   await button(page,'Reset practice password').click();
 }
 async function recovery(page:Page) {
-  await openRecoveryMessage(page);
+  await openRecoveryMessage(page,'river@willow.test');
   await button(page,'Save practice password').click();
-  await expect(page.getByRole('alert')).toContainText('Choose a practice password');
-  await page.getByLabel('New practice password').selectOption('Cedar-Lamp-Spoon-82');
+  await expect(page.getByRole('alert')).toContainText('Type a practice password');
+  await page.getByLabel('New practice password').fill('Orbit-Bridge-Tulip');
+  await page.getByLabel('Confirm replacement').fill('Orbit-Bridge-Tulip');
   await button(page,'Save practice password').click();
-  await page.getByLabel('Sign-in password').selectOption('Apricot-Wheel-River-45');
+  await page.getByLabel('Sign-in password').fill('Kettle-Tulip-Cedar');
   await button(page,'Sign in to practice account').click();
   await expect(page.getByRole('alert')).toContainText('does not match');
-  await page.getByLabel('Sign-in password').selectOption('Cedar-Lamp-Spoon-82');
+  await page.getByLabel('Sign-in password').fill('Orbit-Bridge-Tulip');
   await button(page,'Sign in to practice account').click();
   await expect(page.getByRole('heading',{name:'Practice sign-in complete'})).toBeFocused();
 }
@@ -99,6 +116,7 @@ async function scams(page:Page) {
     ['Give the caller control','Hang up and contact trusted support independently','surprise caller'],
   ];
   for(const [i,[unsafe,safe,hint]] of cases.entries()) {
+    await button(page,['Read membership message','Read delivery text','Answer practice call'][i]).click();
     await expect(page.getByRole('heading',{name:new RegExp(`Scenario ${i+1} of 3`)})).toBeFocused();
     await page.getByRole('radio',{name:unsafe}).check();
     await button(page,'Check response').click();
@@ -106,9 +124,15 @@ async function scams(page:Page) {
     await expect(page.getByRole('button',{name:'Next scenario'})).toHaveCount(0);
     await page.getByRole('radio',{name:safe}).check();
     await button(page,'Check response').click();
+    await button(page,['Report impersonation','Flag the delivery text','Report the unsolicited call'][i]).click();
     await expect(page.getByRole('heading',{name:'Safe choice'})).toBeFocused();
-    await button(page,i===2?'Finish scam practice':'Next scenario').click();
+    await button(page,i===2?'Read pickup notice':'Next scenario').click();
   }
+  await button(page,'Report without checking').click();
+  await expect(page.getByRole('alert')).toContainText('Compare the notice');
+  await button(page,'Open my library reservation').click();
+  await expect(page.getByText(/Reservation for River Fox: The Clockwork Lighthouse/)).toBeVisible();
+  await button(page,'Show pickup reference').click();
   await expect(page.getByRole('heading',{name:'Scam practice complete'})).toBeFocused();
 }
 
@@ -119,16 +143,19 @@ test('complete registration using only the keyboard at a narrow viewport',async 
   await page.keyboard.press('Tab');
   await expect(button(page,'Start practice')).toBeFocused();
   await page.keyboard.press('Enter');
+  for(const [label,value] of [['Display name','Fox'],['Member username','fox-reads'],['Practice email','fox@example.com']]) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel(label,{exact:true})).toBeFocused();
+    await page.keyboard.type(value);
+  }
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Practice name')).toBeFocused();
-  await page.keyboard.press('a');
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Practice email')).toBeFocused();
-  await page.keyboard.press('a');
-  await page.keyboard.press('Tab');
-  await expect(button(page,'Create practice account')).toBeFocused();
+  await expect(button(page,'Submit practice application')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading',{name:'Practice account created'})).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(button(page,'Reserve book')).toBeFocused();
+  await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link',{name:'Next: Passwords'})).toBeFocused();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -137,7 +164,8 @@ test('complete registration using only the keyboard at a narrow viewport',async 
 test('leaving during recovery discards the attempt, not a completed lesson',async ({page})=>{
   await page.goto('./#recovery');
   await openRecoveryMessage(page);
-  await page.getByLabel('New practice password').selectOption('Apricot-Wheel-River-45');
+  await page.getByLabel('New practice password').fill('Kettle-Tulip-Cedar');
+  await page.getByLabel('Confirm replacement').fill('Kettle-Tulip-Cedar');
   await button(page,'Save practice password').click();
   await page.getByRole('navigation').getByRole('link',{name:'Progress'}).click();
   await expect(page.getByRole('heading',{name:'0 of 5 lessons complete'})).toBeVisible();
@@ -172,7 +200,7 @@ test('all five lessons: retries, completion, confidence and replay through the a
   await expect(page.getByRole('heading',{name:'5 of 5 lessons complete'})).toBeVisible();
   await page.getByRole('radio',{name:'4',exact:true}).check();
   await expect(page.getByText('Confidence change: +2 points.')).toBeVisible();
-  await page.getByRole('navigation').getByRole('link',{name:'Lessons'}).click();
+  await page.getByRole('navigation').getByRole('link',{name:'Learn'}).click();
   await expect(page.getByRole('link',{name:/Completed/})).toHaveCount(5);
   await page.getByRole('link',{name:/Lesson 1.*Create a practice account/}).click();
   await register(page);

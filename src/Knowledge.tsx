@@ -63,6 +63,7 @@ export function Knowledge() {
       </select>
       <p role="status">{selected.length ? `${selected.length} reviewed ${selected.length === 1 ? 'article' : 'articles'}.` : 'No reviewed articles are available for this selection yet.'}</p>
       {!selected.length && <p>You can still <a href="#learn">practise the lessons</a> and use their built-in hints.</p>}
+      {import.meta.env.DEV && ['localhost','127.0.0.1','[::1]'].includes(location.hostname) && <p>For local reviewers: <a href="/__review/knowledge" target="_blank" rel="noreferrer">Read draft articles (new tab)</a>. These are not approved learner guidance.</p>}
     </section>
     {selected.map(article => <article key={article.id} className="panel">
       <span className="eyebrow">{articleKinds[article.type]}</span><h2>{article.title}</h2><p>{article.summary}</p>

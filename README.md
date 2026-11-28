@@ -27,7 +27,7 @@ Playwright starts a separate production preview under `/safesteps-frontend/`. It
 ## Frontend–backend contract
 
 - `src/contracts.ts` and `src/articles.json` are byte-identical copies of the [backend export](https://github.com/IT-Crasy/safesteps-backend/tree/08a6e859a82dbb2d97e5036222ca6141f05a13be/shared). CI checks both against that pinned commit. When updating content, copy **both** files, update the pin in `.github/workflows/verify.yml`, run the tests, and compare the exact release commits before deploying either app. Never copy draft articles from the specs.
-- The current approved library is empty. The library says so; the coach still has built-in, uncited hints for each lesson and question. With a configured Worker it accepts only responses consistent with the reviewed local sources.
+- The local Library contains 12 approved articles. With a configured Worker the coach accepts only responses consistent with those sources. Without the Worker, built-in uncited hints remain available for each lesson and question.
 - Optional: set `VITE_COACH_URL` to the exact public HTTPS endpoint ending in `/api/coach` at build time. Leave it unset for local-only hints. `VITE_*` values are public. Never put a secret in Vite. Requests omit credentials and referrers and send only `moduleId`, `helpIntent` and `readingLevel`.
 - Three MFA transcripts are included. Original video and timed caption files were not found; the app shows the transcripts instead of broken players. See [media handoff](docs/media.md).
 

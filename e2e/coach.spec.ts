@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 const endpoint = 'https://coach.example.invalid/api/coach';
 const noGuidance = 'No reviewed guidance is available for this lesson yet. You can still practise the activity.';
 
-test('coach sends the predefined context, accepts the empty-library Worker response and adds a local hint', async ({ page }) => {
+test('coach sends predefined context and falls back when the Worker lacks the locally published guidance', async ({ page }) => {
   let body: unknown;
   let headers: Record<string,string> = {};
   await page.route(endpoint, async route => {
@@ -14,7 +14,7 @@ test('coach sends the predefined context, accepts the empty-library Worker respo
   const coach = page.getByRole('region',{name:'Practice coach'});
   await expect(coach.getByRole('button')).toHaveCount(4);
   await coach.getByRole('button',{name:'Why does it matter?'}).click();
-  await expect(coach.getByText(noGuidance)).toBeVisible();
+  await expect(coach.getByText(noGuidance)).toHaveCount(0);
   await expect(coach.getByText(/An extra check can protect/)).toBeVisible();
   expect(body).toEqual({moduleId:'mfa',helpIntent:'why_important',readingLevel:'beginner'});
   for (const name of ['authorization','cookie','referer']) expect(headers).not.toHaveProperty(name);
@@ -45,11 +45,11 @@ test('a new question supersedes a pending one; navigating away clears the answer
     await expect(coach.getByRole('status')).toContainText('Getting');
     await coach.getByRole('button',{name:'Can you give me an example?'}).click();
     await expect(coach.getByText(/Fictional example:/)).toBeVisible(); release();
-    await page.getByRole('link',{name:'Library',exact:true}).click();
+    await page.getByRole('link',{name:'Knowledge',exact:true}).click();
     await expect(page.getByRole('combobox',{name:'Filter by lesson'})).toBeVisible();
     await page.getByRole('combobox').selectOption('mfa');
-    await expect(page.getByRole('status')).toContainText('No reviewed');
-    await expect(page.locator('main a[href^="https:"]')).toHaveCount(0);
+    await expect(page.getByRole('status')).toContainText('3 reviewed articles');
+    await expect(page.locator('main article a[href^="https:"]')).toHaveCount(3);
     await page.goBack();
     await expect(coach).toBeVisible();
     await expect(coach.getByText(/Fictional example:/)).toHaveCount(0);
