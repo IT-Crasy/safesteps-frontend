@@ -1,47 +1,14 @@
-/* SafeSteps: a high-contrast workbook, with room to read at larger sizes. */
-.exercise fieldset label{display:flex;align-items:center;gap:.5rem;min-height:48px;padding:.4rem .65rem;border:1px solid var(--line);border-radius:.5rem;cursor:pointer}.exercise button,.nav-links a,.brand{min-width:48px}.exercise fieldset input{accent-color:var(--teal)}
-:root{font:112.5%/1.58 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#183832;background:#f4f8f7;--teal:#115e59;--dark:#103f3b;--muted:#405e56;--line:#c7d8ce;--soft:#e8f1e9} :root.large-text{font-size:140%} *{box-sizing:border-box} body{margin:0} button,select,input{font:inherit} .wrap{max-width:64rem;margin-inline:auto;padding-inline:clamp(1rem,4vw,3rem)} header{background:white}.mast,.nav-links,.notice .wrap,.scores{display:flex;align-items:center;gap:.7rem}.mast{justify-content:space-between;padding-block:.7rem}.brand{display:inline-flex;align-items:center;font-size:1.4rem;font-weight:800;letter-spacing:-.05em;gap:.5rem;text-decoration:none;color:var(--dark)}.brand-icon,.tile-icon{display:grid;place-items:center;border-radius:.65rem;background:var(--teal);color:white;width:2.5rem;height:2.5rem}.text-size{background:white;color:var(--dark);padding-inline:.7rem}.text-size b{margin-right:.25rem}nav{border-block:1px solid var(--line)}.nav-links{flex-wrap:wrap;gap:0 1.2rem}.nav-links a{display:inline-grid;align-items:center;min-height:48px;color:var(--muted);font-weight:650;text-decoration:none;border-bottom:3px solid transparent;padding:.35rem .15rem}.nav-links a[aria-current]{color:var(--teal);border-color:var(--teal)} .notice{background:var(--soft);color:var(--dark)}.notice .wrap{padding-block:.55rem;font-size:1rem}.notice svg{flex-shrink:0;width:1.25rem}.skip{position:fixed;top:0;left:.5rem;z-index:3;transform:translateY(-140%);padding:.6rem 1rem;color:white;background:var(--dark)}.skip:focus{transform:none}
-main{padding-block:clamp(1.5rem,4vw,3.3rem);min-height:45vh}main:focus{outline:none} h1,h2,h3,legend,strong{line-height:1.25}h1,h2,h3{color:var(--dark);text-wrap:balance}h1{margin:.4rem 0 .75rem;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.07;letter-spacing:-.045em}h2,legend{font-size:1.45rem;font-weight:720;letter-spacing:-.025em;margin:.4rem 0 .7rem} h3{font-size:1.2rem} p{margin:.55rem 0 1rem;max-width:68ch}.eyebrow,small{display:block;color:var(--teal);font-size:.85rem;font-weight:730}.eyebrow{text-transform:uppercase;letter-spacing:.1em}.lede{font-size:1.15rem;color:var(--muted);max-width:60ch;margin-bottom:1.3rem}.hero{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(1rem,4vw,3rem);margin-bottom:2rem}.trail{display:block;width:100%;height:auto}.panel,main>section:not(.hero){background:white;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.65rem);margin:1rem 0}.panel>:first-child{margin-top:0}.panel>:last-child{margin-bottom:0}
-a{color:var(--teal);text-underline-offset:.18em} a:hover{text-decoration:underline}button,.primary,select,summary{min-height:48px} button,.primary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;line-height:1.3;padding:.65rem 1rem;border:1.5px solid var(--teal);border-radius:.6rem;background:white;color:var(--teal);font-weight:650;cursor:pointer;text-decoration:none}button:not(:disabled):hover{background:#edf4f0}.primary,button[type=submit]{background:var(--teal);color:white}.primary:hover,button[type=submit]:hover{background:var(--dark);color:white}button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--teal)}button:disabled{opacity:.67;cursor:not-allowed}.panel button{margin:.15rem .2rem .15rem 0} :focus-visible{outline:3px solid #2563eb;outline-offset:3px}
-.lesson-list{padding:0;list-style:none;display:grid;gap:.7rem}.lesson-list a{display:flex;align-items:center;gap:1rem;padding:1rem;background:white;border:1px solid var(--line);border-radius:.85rem;text-decoration:none;color:var(--dark)}.lesson-list a:hover{border-color:var(--teal)}.lesson-list a div{flex:1;min-width:0}.lesson-list strong,.lesson-list div span{display:block}.lesson-list strong{font-size:1.18rem}.lesson-list div span{color:var(--muted)}.tile-icon{background:var(--soft);color:var(--teal);flex:none}.lesson-list b{color:var(--teal)}fieldset{border:0;padding:0;min-inline-size:0;margin:1rem 0}fieldset label{display:block}legend{padding:0}.scores{flex-wrap:wrap}.scores label{position:relative;cursor:pointer}.scores input{position:absolute;opacity:0;inset:0}.scores span{display:grid;place-items:center;width:2.8rem;min-width:48px;height:2.8rem;min-height:48px;background:#f8faf7;border:1px solid #6a8980;border-radius:.5rem;font-weight:700}.scores input:checked+span{background:var(--teal);color:white;text-decoration:underline}.scores input:focus-visible+span{outline:3px solid #2563eb;outline-offset:2px}.confidence p{margin:.3rem 0 .7rem} select{max-width:100%;background:white;border:1px solid #526e63;border-radius:.4rem;padding:.45rem;color:inherit}summary{cursor:pointer;font-weight:650;color:var(--teal);padding-block:.5rem}video{width:100%;max-width:36rem}progress{width:min(25rem,100%);accent-color:var(--teal)}.stats{display:flex;gap:1rem;flex-wrap:wrap}.stats div{padding:1rem;background:var(--soft);border-radius:.65rem}.stats dd{margin:0;font-size:1.5rem;font-weight:700}footer{background:#e4eee8;border-top:1px solid var(--line);padding-block:1.75rem;color:var(--dark)}footer h2{font-size:1.15rem}.reset-confirm{border-left:3px solid #92400e;padding-left:1rem}.reset-confirm p{margin-bottom:.4rem}.panel,main,footer{overflow-wrap:anywhere}code,output{font-family:ui-monospace,monospace}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.trail{max-height:10rem;width:auto;max-width:100%;justify-self:start}.nav-links{gap:0 .8rem}.lesson-list a{gap:.65rem}.wrap{padding-inline:1rem}} @media(max-width:390px){.mast{flex-wrap:wrap}.nav-links{gap:0 .45rem}.lesson-list .tile-icon{display:none}} @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-
-/* Reference home and shared navigation. */
-:root { --teal:#295e5b; --dark:#1b2933; --muted:#475569; background:#fff; }
-#root { max-width:77rem; margin:auto; background:#f4f8f7; }
-.wrap { max-width:none; padding-inline:clamp(.8rem, 1.6vw, 1.5rem); }
-header { background:#295e5b; color:white; }
-.brand, .nav-links a, .nav-links a[aria-current] { color:white; }
-.brand { letter-spacing:normal; font-weight:650; }
-.brand-icon { width:auto; height:auto; background:transparent; }
-nav { border:0; }
-.nav-links a { font-weight:500; }
-.nav-links a[aria-current] { border-color:#bed9d6; }
-.notice { background:transparent; padding:.8rem clamp(.8rem,1.6vw,1.5rem) 0; }
-.notice .wrap { background:#fcf3cb; color:#854112; border-radius:.55rem; padding:.6rem; }
-main { padding-block:1rem; }
-.home-intro h1 { font-size:clamp(1.65rem,3vw,2.2rem); letter-spacing:-.025em; }
-.home-intro p { color:var(--muted); font-size:1.15rem; }
-.home-intro .primary { display:flex; min-height:3.4rem; }
-.home-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; margin:.8rem 0; }
-.home-cards a { display:grid; gap:.65rem; padding:.85rem; border:1px solid #abc4c2; border-radius:.8rem; background:white; text-decoration:none; }
-.home-cards a:hover strong { text-decoration:underline; }
-.home-cards strong { font-weight:550; font-size:1.12rem; }
-.home-cards span,.home-coach p { color:var(--muted); }
-.home-coach { padding:.9rem; border-radius:.8rem; background:#e3eeec; }
-.home-coach h2 { color:var(--teal); display:flex; align-items:center; gap:.55rem; font-size:1.16rem; }
-@media(max-width:32rem) { .home-cards { grid-template-columns:1fr; } }
-
-.membership-card { background:#e7f1ef; border:1px solid var(--line); border-radius:.75rem; padding:.8rem 1rem; }
-.membership-card h3,.membership-card dl { margin:.2rem 0; }
-.membership-card dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr)); gap:.6rem; }
-.membership-card dt { font-size:.9rem; color:var(--muted); }
-.membership-card dd { margin:0; font-weight:650; }
-.membership-form { display:grid; gap:1rem; max-width:29rem; }
-.membership-form label,.membership-form input { display:block; }
-.membership-form input { width:100%; min-height:48px; padding:.45rem .65rem; border:1px solid #526e63; border-radius:.4rem; }
-.membership-form input[aria-invalid=true] { border:2px solid #92400e; }
-
-.service-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem; padding:.65rem 1rem; border-radius:.55rem; color:white; background:#295e5b; margin-bottom:1rem; }
-.service-heading span { font-size:.9rem; }
-.service-window .membership-form { margin-block:1rem; }
+/* SafeSteps stylesheet entry.
+   The files are imported in cascade order, lowest specificity first:
+     tokens      design values only, one :root block
+     base        reset, document rhythm, focus
+     layout      application shell
+     components  reusable pieces
+     pages       page composition
+   Keeping the order here means no rule needs !important and no selector needs
+   to be made more specific than a single class to win. */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/layout.css';
+@import './styles/components.css';
+@import './styles/pages.css';

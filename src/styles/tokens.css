@@ -1,0 +1,80 @@
+/* ---------------------------------------------------------------------------
+   SafeSteps design tokens — the single source of truth for colour, type and
+   space. Values are fixed by PRD.md (teal #115E59, info #2563EB, caution
+   #92400E, background #F4F8F7) and every text pair below is verified at or
+   above WCAG 2.2 AA 4.5:1; control borders meet the 3:1 non-text requirement
+   against every surface they are drawn on.
+
+   There is exactly one :root block in the stylesheet. An earlier revision had
+   two, and the second silently re-pointed --teal at #295E5B, so the rendered
+   brand no longer matched either the PRD or the <meta name="theme-color">.
+   --------------------------------------------------------------------------- */
+:root {
+  /* Brand */
+  --brand: #115e59;          /* 7.58:1 on white  */
+  --brand-strong: #0b4440;   /* 10.97:1 on white */
+  --brand-tint: #e6f0ee;
+  --brand-tint-strong: #cfe3df;
+
+  /* Surfaces */
+  --canvas: #f4f8f7;
+  --surface: #ffffff;
+  --surface-sunken: #eef5f2;
+  --footer: #e4eee9;
+
+  /* Text */
+  --ink: #16302b;            /* 14.08:1 on white */
+  --ink-muted: #3d5a52;      /*  7.55:1 on white */
+  --ink-inverse: #ffffff;
+
+  /* Lines. --line is decorative only; --control is for interactive borders. */
+  --line: #c3d5cf;
+  --control: #5c7a72;        /* 4.69:1 on white, 4.38:1 on canvas */
+
+  /* Status. Each ink/background pair is above 7:1. */
+  --focus: #1d4ed8;
+  --caution-bg: #fff3cd;
+  --caution-ink: #75390a;
+  --caution-line: #c98a1d;
+  --success-bg: #e7f4ea;
+  --success-ink: #14532d;
+  --danger-bg: #fdecea;
+  --danger-ink: #a0150e;
+
+  /* Type. 112.5% of a 16px root is an 18px body, per the PRD floor.
+     .large-text lifts everything at once so 200% zoom still reflows. */
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-xs: 0.85rem;
+  --text-sm: 0.95rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.2rem;
+  --text-2xl: 1.45rem;
+  --text-hero: clamp(1.7rem, 3.2vw, 2.4rem);
+  --leading: 1.58;
+
+  /* Space — a 4px scale, so vertical rhythm is predictable. */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+
+  /* Shape. 48px is the PRD minimum touch target. */
+  --touch: 48px;
+  --radius-sm: 0.4rem;
+  --radius: 0.65rem;
+  --radius-lg: 1rem;
+  --ring: 3px;
+  --shadow-card: 0 1px 2px rgb(16 48 43 / 6%), 0 1px 3px rgb(16 48 43 / 4%);
+  --shadow-lift: 0 2px 4px rgb(16 48 43 / 8%), 0 8px 20px rgb(16 48 43 / 7%);
+
+  --measure: 66ch;           /* comfortable reading width */
+  --shell: 70rem;
+}
+
+:root.large-text { font-size: 140%; }

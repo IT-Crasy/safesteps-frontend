@@ -26,6 +26,38 @@ npm run test:e2e
 
 Playwright starts a separate production preview under `/safesteps-frontend/`. Its mock coach URL is for tests only; the tests do not need an OpenAI key or deployed Worker. [Verification notes](docs/verification.md) describe the actual checks and remaining release gates.
 
+## Project structure
+
+`src/contracts.ts` and `src/articles.json` are byte-identical copies of the backend export and must
+never be edited here. `src/Coach.tsx`, `src/Knowledge.tsx`, `src/MfaMedia.tsx`, `src/session.ts` and
+`src/practiceCode.ts` are the module paths the test suite imports, so those specifiers stay stable;
+the first three are thin re-exports of the implementations below.
+
+| Folder | Holds |
+| --- | --- |
+| `src/app/` | Shell and routing: `App.tsx` owns route, session and focus; `Masthead.tsx`, `SiteFooter.tsx`, `ErrorBoundary.tsx`, `routes.ts` |
+| `src/pages/` | One module per route: home, learn, lesson, progress, volunteer |
+| `src/lessons/` | One file per exercise, plus `primitives.tsx` (step, intro, done, field), `passphrase.ts`, `member.ts`, `scenarios.ts`, `meta.ts` |
+| `src/coach/` | `client.ts` (request, validation, fallback), `tips.ts` (the twenty offline hints), `CoachPanel.tsx` |
+| `src/knowledge/` | `library.ts` (review gate and approved records), `KnowledgePanel.tsx` |
+| `src/components/` | `Icon.tsx`, `Confidence.tsx`, `LessonList.tsx`, `StepProgress.tsx` |
+| `src/styles/` | Design system, imported by `src/style.css` in cascade order |
+
+Each lesson is a typed step machine: its steps are a named union and its stage list drives the
+"Step 2 of 4" indicator, so an unreachable or misspelled step is a compile error. The step indicator
+is deliberately non-interactive, because the keyboard test tabs from `<main>` straight to the first
+control of the exercise.
+
+## Design system
+
+`src/styles/` is imported by `src/style.css` in one declared order — tokens, base, layout,
+components, pages — so no rule needs `!important` and no selector needs to be more specific than a
+single class. `tokens.css` holds the only `:root` block: colour, type, space and the 48px touch
+target come from there and nowhere else. Every text colour pair is at or above WCAG 2.2 AA 4.5:1 and
+control borders meet the 3:1 non-text requirement against each surface they are drawn on. Text size
+scales from a single `large-text` class on `<html>`, so 200% zoom and the "Larger text" control
+reflow the whole page rather than resizing parts of it.
+
 ## Frontend–backend contract
 
 - `src/contracts.ts` and `src/articles.json` are byte-identical copies of the [backend export](https://github.com/IT-Crasy/safesteps-backend/tree/08a6e859a82dbb2d97e5036222ca6141f05a13be/shared). CI checks both against that pinned commit. When updating content, copy **both** files, update the pin in `.github/workflows/verify.yml`, run the tests, and compare the exact release commits before deploying either app. Never copy draft articles from the specs.
