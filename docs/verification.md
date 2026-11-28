@@ -13,6 +13,6 @@ Local checks on macOS arm64, Node 22.23.2, React 19.3.1, TypeScript 5, Vite 6.4.
 
 ## Outstanding
 
-- Recover and review original MP4 and English WebVTT files before claiming playable, captioned videos. The three transcript-only steps are tested. Human review of all educational content remains outstanding.
+- The three MFA MP4s arrived on 28 November 2026 and all three stages now play. Their captions are **open** (burned into the picture), so no WebVTT file exists or is needed; see [media handoff](media.md). Still outstanding: watch each video in full against its `.txt` script to confirm the narration matches and the captions are accurate and complete, and decide whether the visible HeyGen watermark is acceptable for submission given the recorded "no external video tool" decision. Human review of all educational content remains outstanding.
 - Full accessibility audit with assistive-technology users, real-device and cross-browser testing, measured load performance under agreed conditions and community pilot have not been completed.
 - The site and Worker have not been deployed as part of this work. Public HTTPS/Pages routing, live CORS, provider controls and retention, actual production responses and release sign-off need separate verification. No live AI calls were made.

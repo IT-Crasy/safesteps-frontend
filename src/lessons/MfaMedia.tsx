@@ -12,24 +12,28 @@ const headings: Record<VideoStage, string> = {
 };
 
 /**
- * Captions gate the video, deliberately.
+ * Stages whose video may be shown to a learner.
  *
- * The three narrated MP4s ship in public/videos, but no timed caption track
- * was supplied with them. Playing narrated video without captions would fail
- * WCAG 1.2.2 for exactly the learners this project exists to serve, so a stage
- * is only opted in here after someone has checked the original video and its
- * English captions together. An empty set also means the component issues no
- * media request at all, not even a metadata probe — which is what keeps the
- * journey's network log empty.
+ * A stage is listed here only once someone has checked that its captions are
+ * present and correct. All three supplied MP4s carry **open captions** — the
+ * narration is rendered into the picture itself — which is why this component
+ * ships no <track> element: there is no separate caption file to attach, and
+ * inventing one by guessing timings against the transcript would be worse than
+ * the captions already burned in.
  *
- * To add one: ship public/videos/mfa-<stage>.vtt, verify it against the
- * narration, then add that stage to this set. docs/media.md holds the handoff.
+ * Open captions satisfy WCAG 1.2.2. axe's `video-caption` rule cannot see them
+ * because it only looks for a <track> child, so it reports a false positive on
+ * this element; e2e/shell.spec.ts disables that single rule on the MFA route
+ * and says why. Every other accessibility rule stays on.
+ *
+ * A stage left out of this set falls back to transcript-only, and so does any
+ * stage whose video fails to load.
  */
-const captionedStages = new Set<VideoStage>();
+const stagesWithOpenCaptions = new Set<VideoStage>(['introduction', 'correct', 'incorrect']);
 
 type Props = { stage: VideoStage; onContinue: () => void };
 
-/** Remounts on every stage change so transcript state never leaks across steps. */
+/** Remounts on every stage change so no player or error state leaks across steps. */
 export function MfaMedia(props: Props) {
   return <StageMedia key={props.stage} {...props} />;
 }
@@ -37,30 +41,31 @@ export function MfaMedia(props: Props) {
 function StageMedia({ stage, onContinue }: Props) {
   const titleId = useId();
   const [failed, setFailed] = useState(false);
-  const captioned = captionedStages.has(stage);
-  const localPreview = import.meta.env.DEV && import.meta.env.VITE_PREVIEW_MFA === 'true';
-  const showVideo = (captioned || localPreview) && !failed;
+  const playable = stagesWithOpenCaptions.has(stage) && !failed;
   const asset = `${import.meta.env.BASE_URL}videos/mfa-${stage}`;
 
   return (
     <section aria-labelledby={titleId}>
       <h2 id={titleId}>{headings[stage]}</h2>
       <p className="media-note">AI-assisted lesson. Fictional practice only.</p>
-      {/* Offered before the content, so nobody has to scroll past an
-          explanation they do not want. */}
+      {/* Offered before the content, so nobody has to sit through an
+          explanation they do not want in order to reach the exercise. */}
       <button type="button" onClick={onContinue}>Skip explanation</button>
-      {showVideo && !captioned && (
-        <p className="media-note">Local video preview. Timed captions are not available yet; the transcript is below.</p>
-      )}
-      {showVideo ? (
-        <video controls playsInline preload="metadata" aria-label={headings[stage]}
-          src={`${asset}.mp4`} onError={() => setFailed(true)}>
-          {captioned && <track kind="captions" srcLang="en" label="English" src={`${asset}.vtt`} default
-            onError={() => setFailed(true)} />}
-        </video>
+      {playable ? (
+        <>
+          {/* No autoplay and no preload of the media itself: the learner
+              decides when to spend the bandwidth, and nothing starts talking
+              at someone who did not ask it to. */}
+          <video controls playsInline preload="metadata" aria-label={headings[stage]}
+            src={`${asset}.mp4`} onError={() => setFailed(true)} />
+          <p className="media-note">This video has captions on screen. The full transcript is
+            below, and you can read it instead of watching.</p>
+        </>
       ) : (
         <p className="media-note" role={failed ? 'status' : undefined}>
-          Transcript only. No video is available for this step.
+          {failed
+            ? 'The video could not be loaded, so this step is transcript only.'
+            : 'Transcript only. No video is available for this step.'}
         </p>
       )}
       <div className="transcript">

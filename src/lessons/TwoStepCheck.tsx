@@ -19,7 +19,8 @@ const outcomeTitles = {
 
 export function TwoStepCheck({ complete, member }: { complete: Finish; member: Member }) {
   const [step, setStep] = useState<MfaStep>('introduction');
-  const [code, setCode] = useState('482613');
+  // Matches the code shown in the MFA explainer videos.
+  const [code, setCode] = useState('482915');
   const [issued, setIssued] = useState(1);
   const [entry, setEntry] = useState('');
   const [open, setOpen] = useState(false);

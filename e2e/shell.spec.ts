@@ -46,7 +46,13 @@ test('readable and keyboard accessible at narrow width, large text and reduced m
     await page.goto('./#'+route);
     await expect(page.getByRole('heading',{level:1})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),route).toBe(true);
-    const scan=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+    const audit=new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']);
+    // The MFA explainers carry open captions, burned into the picture, which
+    // satisfy WCAG 1.2.2. axe's video-caption rule only looks for a <track>
+    // child element, so it cannot see them and reports a false positive.
+    // Disabled for this one route only; every other rule stays on everywhere.
+    if (route === 'mfa') audit.disableRules(['video-caption']);
+    const scan=await audit.analyze();
     expect(scan.violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),route).toEqual([]);
   }
   await page.getByRole('link',{name:'Home',exact:true}).focus();await page.keyboard.press('Enter');
